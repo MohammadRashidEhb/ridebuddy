@@ -1,4 +1,4 @@
-package be.ehb;
+package be.ehb.ridebuddy.core.db;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
