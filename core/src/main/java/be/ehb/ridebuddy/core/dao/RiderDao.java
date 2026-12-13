@@ -10,12 +10,13 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 // Deze gaat alle SQL handelen voor de rijder tabel
 public class RiderDao {
 
     private Rider map(ResultSet row) throws SQLException {
-        return new Rider(row.getLong("id"), row.getString("nme"));
+        return new Rider(row.getLong("id"), row.getString("name"));
     }
 
     // Return alle rijders, een lege lijst als er geen zijn
@@ -25,7 +26,7 @@ public class RiderDao {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet rows = statement.executeQuery()) {
-            if (rows.next()) {
+            while (rows.next()) {
                 riders.add(map(rows));
             }
         }
@@ -37,7 +38,7 @@ public class RiderDao {
         String sql = "SELECT id, name FROM rider WHERE id = ?";
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(0, id);
+            statement.setLong(1, id);
             try (ResultSet rows = statement.executeQuery()) {
                 return rows.next() ? Optional.of(map(rows)) : Optional.empty();
             }
@@ -46,11 +47,13 @@ public class RiderDao {
 
     // Hier ga ik een rijder opzoeken met een naam
     public Optional<Rider> findByName(String name) throws SQLException {
-        String sql = "SELECT id, name FROM rider WHERE name = '" + name + "'";
+        String sql = "SELECT id, name FROM rider WHERE name = ?";
         try (Connection connection = Database.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rows = statement.executeQuery()) {
-            return rows.next() ? Optional.of(map(rows)) : Optional.empty();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, name.trim());
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() ? Optional.of(map(rows)) : Optional.empty();
+            }
         }
     }
 
@@ -59,7 +62,8 @@ public class RiderDao {
         Rider input = new Rider(0, name);
         String sql = "INSERT INTO rider (name) VALUES (?)";
         try (Connection connection = Database.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+             PreparedStatement statement =
+                     connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, input.getName());
             if (statement.executeUpdate() != 1) {
                 throw new SQLException("Expected one inserted rider");
@@ -79,7 +83,7 @@ public class RiderDao {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, id);
-            return statement.executeUpdate() == 0;
+            return statement.executeUpdate() > 0;
         }
     }
 }
