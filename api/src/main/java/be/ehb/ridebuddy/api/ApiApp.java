@@ -8,6 +8,8 @@ import be.ehb.ridebuddy.core.model.Rider;
 import io.javalin.Javalin;
 import be.ehb.ridebuddy.core.dao.RiderDao;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,6 +31,7 @@ public class ApiApp {
         Javalin.create(config -> {
             config.routes.get("/api/rides", ctx -> ctx.json(getRides()));
             config.routes.post("/api/riders", ctx -> createRider(ctx));
+            config.routes.post("/api/rides", ctx -> createRide(ctx));
         }).start(7070);
 
     }
@@ -48,10 +51,40 @@ public class ApiApp {
         }
     }
 
+    // Hier ga ik een nieuwe rit aanmaken vanuit de JSON body
+    private static void createRide(io.javalin.http.Context ctx) throws Exception {
+        NewRide body = ctx.bodyAsClass(NewRide.class);
+        try {
+            // De organisator moet bestaan
+            if (riderDao.findById(body.organizerId).isEmpty()) {
+                ctx.status(400).json(Map.of("error", "Organizer does not exist"));
+                return;
+            }
+            LocalDate date = LocalDate.parse(body.date);
+            Ride ride = rideDao.create(body.title, date, body.meetingPoint,
+                    body.difficulty, body.organizerId);
+            ctx.status(201).json(Map.of("id", ride.getId(), "title", ride.getTitle()));
+        } catch (DateTimeParseException e) {
+            ctx.status(400).json(Map.of("error", "Date must look like 2026-12-20"));
+        } catch (IllegalArgumentException | NullPointerException e) {
+            // Ongeldige invoer of ontbrekend veld
+            ctx.status(400).json(Map.of("error", "Invalid or missing ride data"));
+        }
+    }
+
     // Dit is de vorm van de JSON die de client stuurt
     public static class NewRider {
         public String name;
     }
+
+    public static class NewRide {
+        public String title;
+        public String date;
+        public String meetingPoint;
+        public String difficulty;
+        public long organizerId;
+    }
+
 
     // Hier maak ik voor elke rit een Map met de gegevens en de namen van de deelnemers
     private static List<Map<String, Object>> getRides() throws Exception {
