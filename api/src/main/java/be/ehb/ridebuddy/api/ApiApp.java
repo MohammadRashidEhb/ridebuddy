@@ -32,6 +32,8 @@ public class ApiApp {
             config.routes.get("/api/rides", ctx -> ctx.json(getRides()));
             config.routes.post("/api/riders", ctx -> createRider(ctx));
             config.routes.post("/api/rides", ctx -> createRide(ctx));
+            config.routes.post("/api/rides/{id}/participants", ctx -> joinRide(ctx));
+            config.routes.delete("/rides/{id}/participants/{riderId}", ctx -> leaveRide(ctx));
         }).start(7070);
 
     }
@@ -72,6 +74,45 @@ public class ApiApp {
         }
     }
 
+    // Daarin ga ik een rijder aanmelden voor een rit
+    private static void joinRide(io.javalin.http.Context ctx) throws Exception {
+        try {
+            long rideId = Long.parseLong(ctx.pathParam("id"));
+            NewParticipant body = ctx.bodyAsClass(NewParticipant.class);
+
+            if (rideDao.findById(rideId).isEmpty()) {
+                ctx.status(404).json(Map.of("error", "ride not found"));
+                return;
+            }
+            if(riderDao.findById(body.riderId).isEmpty()) {
+                ctx.status(404).json(Map.of("error", "rider ot found"));
+                return;
+            }
+            if(participantDao.join(rideId, body.riderId)) {
+                ctx.status(201).json(Map.of("rideId", rideId, "riderId" , body.riderId));
+            } else {
+                ctx.status(409).json(Map.of("error", "Rider already joined this ride"));
+            }
+        } catch (NumberFormatException e) {
+            ctx.status(400).json(Map.of("error", "Ride id must be a number"));
+        }
+    }
+
+    // Hier meld ik een rijder af voor een rit
+    private static void leaveRide(io.javalin.http.Context ctx) throws Exception {
+        try{
+            long riderId = Long.parseLong(ctx.pathParam("id"));
+            long rideId = Long.parseLong(ctx.pathParam("riderId"));
+            if(participantDao.leave(rideId, riderId)) {
+                ctx.status(204);
+            } else {
+                ctx.status(404).json(Map.of("error", "This rider was not part of this ride"));
+            }
+        } catch (NumberFormatException e) {
+            ctx.status(400).json(Map.of("error", "Id's must be numbers"));
+        }
+    }
+
     // Dit is de vorm van de JSON die de client stuurt
     public static class NewRider {
         public String name;
@@ -83,6 +124,10 @@ public class ApiApp {
         public String meetingPoint;
         public String difficulty;
         public long organizerId;
+    }
+
+    public static class NewParticipant {
+        public long riderId;
     }
 
 
