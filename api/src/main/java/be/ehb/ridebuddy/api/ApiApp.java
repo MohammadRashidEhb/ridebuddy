@@ -29,13 +29,13 @@ public class ApiApp {
 
         // in javalin7 moeten de routes in config.routes staan bij het aanmaken
         Javalin.create(config -> {
-            config.routes.get("/api/rides", ctx -> ctx.json(getRides()));
+            config.routes.get("/api/rides", ctx -> ctx.json(
+                    getRides(ctx.queryParam("difficulty"), ctx.queryParam("date"))));
             config.routes.post("/api/riders", ctx -> createRider(ctx));
             config.routes.post("/api/rides", ctx -> createRide(ctx));
             config.routes.post("/api/rides/{id}/participants", ctx -> joinRide(ctx));
-            config.routes.delete("/rides/{id}/participants/{riderId}", ctx -> leaveRide(ctx));
+            config.routes.delete("/api/rides/{id}/participants/{riderId}", ctx -> leaveRide(ctx));
         }).start(7070);
-
     }
 
     // hier ga ik een nieuwe rijder aanmaken aan vanuit de JSON body
@@ -132,9 +132,16 @@ public class ApiApp {
 
 
     // Hier maak ik voor elke rit een Map met de gegevens en de namen van de deelnemers
-    private static List<Map<String, Object>> getRides() throws Exception {
+    private static List<Map<String, Object>> getRides(String difficulty, String date) throws Exception {
+        List<Ride> rides = rideDao.findAll().stream()
+                .filter(r -> difficulty == null || difficulty.isBlank()
+                || r.getDifficulty().equalsIgnoreCase(difficulty.trim()))
+                .filter(r -> date == null || date.isBlank()
+                || r.getDate().toString().equals(date.trim()))
+                .toList();
+
         List<Map<String, Object>> result = new ArrayList<>();
-        for (Ride ride : rideDao.findAll()) {
+        for (Ride ride : rides) {
             List<String> participants = new ArrayList<>();
             for (Rider rider : participantDao.findRidersByRide(ride.getId())) {
                 participants.add(rider.getName());
