@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import io.javalin.http.staticfiles.Location;
 
 // Om de webserver op te starten en de adressen te definiëren
 public class ApiApp {
@@ -35,6 +36,7 @@ public class ApiApp {
             config.routes.post("/api/rides", ctx -> createRide(ctx));
             config.routes.post("/api/rides/{id}/participants", ctx -> joinRide(ctx));
             config.routes.delete("/api/rides/{id}/participants/{riderId}", ctx -> leaveRide(ctx));
+            config.staticFiles.add("/public", Location.CLASSPATH);
         }).start(7070);
     }
 

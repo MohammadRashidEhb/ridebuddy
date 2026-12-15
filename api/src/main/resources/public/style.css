@@ -1,0 +1,23 @@
+body {
+    font-family: Arial, sans-serif;
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 0 15px;
+    background: #f4f4f4;
+}
+
+.ride {
+    background: white;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.ride h3 {
+    margin: 0 0 6px 0;
+}
+
+.difficulty {
+    font-weight: bold;
+}
