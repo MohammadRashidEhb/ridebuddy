@@ -37,6 +37,7 @@ public class ApiApp {
             config.routes.post("/api/rides/{id}/participants", ctx -> joinRide(ctx));
             config.routes.delete("/api/rides/{id}/participants/{riderId}", ctx -> leaveRide(ctx));
             config.staticFiles.add("/public", Location.CLASSPATH);
+            config.routes.get("/api/riders", ctx -> ctx.json(getRiders()));
         }).start(7070);
     }
 
@@ -156,6 +157,17 @@ public class ApiApp {
             item.put("meetingPoint", ride.getMeetingPoint());
             item.put("difficulty", ride.getDifficulty());
             item.put("participants", participants);
+            result.add(item);
+        }
+        return result;
+    }
+    // Geeft alle rijders terug als lijst van id en naam
+    private static List<Map<String, Object>> getRiders() throws Exception {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Rider rider : riderDao.findAll()) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", rider.getId());
+            item.put("name", rider.getName());
             result.add(item);
         }
         return result;

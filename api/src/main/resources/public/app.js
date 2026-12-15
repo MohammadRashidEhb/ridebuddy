@@ -31,4 +31,61 @@ async function loadRides() {
     }
 }
 
+// Hir haal ik de rijders op en vul de keuzelijst
+async function loadRiders(selectId) {
+    const response = await fetch("/api/riders");
+    const riders = await response.json();
+
+    const select = document.getElementById("rider-select");
+    select.innerHTML = "";
+
+    for (const rider of riders) {
+        const option = document.createElement("option");
+        option.value = rider.id;
+        option.textContent = rider.name;
+        select.appendChild(option);
+    }
+
+    // Onthoud de keuze van de gebruiker in de browser
+    const wanted = selectId || localStorage.getItem("riderId");
+    if (wanted && riders.some(r => String(r.id) === String(wanted))) {
+        select.value = wanted;
+    }
+    if (select.value) {
+        localStorage.setItem("riderId", select.value);
+    }
+}
+
+// Geeft de id van de gekozen rijder terug
+function currentRiderId() {
+    const value = document.getElementById("rider-select").value;
+    return value ? Number(value) : null;
+}
+
+document.getElementById("rider-select").addEventListener("change", () => {
+    localStorage.setItem("riderId", document.getElementById("rider-select").value);
+});
+
+// Voegt een nieuwe rijder toe via de API
+document.getElementById("add-rider-button").addEventListener("click", async () => {
+    const input = document.getElementById("new-rider-name");
+    const message = document.getElementById("rider-message");
+    message.textContent = "";
+
+    const response = await fetch("/api/riders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: input.value })
+    });
+    const data = await response.json();
+
+    if (response.status === 201) {
+        input.value = "";
+        await loadRiders(data.id);
+    } else {
+        message.textContent = data.error;
+    }
+});
+
+loadRiders();
 loadRides();
