@@ -38,6 +38,7 @@ public class ApiApp {
             config.routes.delete("/api/rides/{id}/participants/{riderId}", ctx -> leaveRide(ctx));
             config.staticFiles.add("/public", Location.CLASSPATH);
             config.routes.get("/api/riders", ctx -> ctx.json(getRiders()));
+
         }).start(7070);
     }
 

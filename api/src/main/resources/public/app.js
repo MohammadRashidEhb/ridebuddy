@@ -26,7 +26,15 @@ async function loadRides() {
             ? "Nobody has joined yet."
             : " Going " + ride.participants.join(",");
 
-        card.append(title, info, people);
+        const joinButton = document.createElement("button");
+        joinButton.textContent = "Join";
+        joinButton.addEventListener("click", () => changeParticipation(ride.id, "join"));
+
+        const leaveButton = document.createElement("button");
+        leaveButton.textContent = "Leave";
+        leaveButton.addEventListener("click", () => changeParticipation(ride.id, "leave"));
+
+        card.append(title, info, people, joinButton, leaveButton);
         container.appendChild(card);
     }
 }
@@ -120,5 +128,36 @@ document.getElementById("add-ride-button").addEventListener("click", async () =>
     }
 });
 
+// hier meld ik de gekozen rijder aan of af voor een rit
+async function changeParticipation(rideId, action) {
+    const message = document.getElementById("join-message");
+    message.textContent = "";
+
+    const riderId = currentRiderId();
+    if (riderId === null) {
+        message.textContent = "Choose or add a rider first.";
+        return;
+    }
+
+    let response;
+    if (action === "join") {
+        response = await fetch("/api/rides/" + rideId + "/participants", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ riderId: riderId })
+        });
+    } else {
+        response = await fetch("/api/rides/" + rideId + "/participants/" + riderId, {
+            method: "DELETE"
+        });
+    }
+
+    // 201 = aangemeld, 204 = afgemeld, de rest is een fout
+    if (response.status !== 201 && response.status !== 204) {
+        const data = await response.json();
+        message.textContent = data.error;
+    }
+    loadRides();
+}
 loadRiders();
 loadRides();

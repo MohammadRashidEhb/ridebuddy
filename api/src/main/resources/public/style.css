@@ -39,3 +39,11 @@ body {
     margin: 8px 0 0 0;
     color: #b00020;
 }
+
+#join-message {
+    color: #b00020;
+}
+
+.ride button {
+    margin-right: 6px;
+}
