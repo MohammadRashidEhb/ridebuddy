@@ -105,8 +105,8 @@ public class ApiApp {
     // Hier meld ik een rijder af voor een rit
     private static void leaveRide(io.javalin.http.Context ctx) throws Exception {
         try{
-            long riderId = Long.parseLong(ctx.pathParam("id"));
-            long rideId = Long.parseLong(ctx.pathParam("riderId"));
+            long rideId = Long.parseLong(ctx.pathParam("id"));
+            long riderId = Long.parseLong(ctx.pathParam("riderId"));
             if(participantDao.leave(rideId, riderId)) {
                 ctx.status(204);
             } else {
