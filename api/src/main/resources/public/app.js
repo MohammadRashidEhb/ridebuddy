@@ -87,5 +87,38 @@ document.getElementById("add-rider-button").addEventListener("click", async () =
     }
 });
 
+// Hier maak ik een nieuwe rit aan via de API
+document.getElementById("add-ride-button").addEventListener("click", async () => {
+    const message = document.getElementById("ride-message");
+    message.textContent = "";
+
+    const organizerId = currentRiderId();
+    if (organizerId === null) {
+        message.textContent = "Choose or add a rider first.";
+        return;
+    }
+
+    const response = await fetch("/api/rides", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            title: document.getElementById("ride-title").value,
+            date: document.getElementById("ride-date").value,
+            meetingPoint: document.getElementById("ride-meeting").value,
+            difficulty: document.getElementById("ride-difficulty").value,
+            organizerId: organizerId
+        })
+    });
+
+    if (response.status === 201) {
+        document.getElementById("ride-title").value = "";
+        document.getElementById("ride-meeting").value = "";
+        loadRides();
+    } else {
+        const data = await response.json();
+        message.textContent = data.error;
+    }
+});
+
 loadRiders();
 loadRides();
