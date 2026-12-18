@@ -47,3 +47,7 @@ body {
 .ride button {
     margin-right: 6px;
 }
+
+.error {
+    color: #b00020;
+}
