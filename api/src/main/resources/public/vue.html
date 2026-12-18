@@ -37,6 +37,7 @@
     </div>
 
     <h2>Rides</h2>
+    <p class="error">{{ joinMessage }}</p>
     <p v-if="rides.length === 0">No rides yet.</p>
 
     <div class="ride" v-for="ride in rides" :key="ride.id">
@@ -44,6 +45,8 @@
         <p>{{ ride.date }} - {{ ride.meetingPoint }} - {{ ride.difficulty }}</p>
         <p v-if="ride.participants.length === 0">Nobody has joined yet.</p>
         <p v-else>Going: {{ ride.participants.join(", ") }}</p>
+        <button @click="changeParticipation(ride.id, 'join')">Join</button>
+        <button @click="changeParticipation(ride.id, 'leave')">Leave</button>
     </div>
 </div>
 

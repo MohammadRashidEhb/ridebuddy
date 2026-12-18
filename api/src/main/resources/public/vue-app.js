@@ -10,7 +10,8 @@ createApp({
             newRiderName: "",
             riderMessage: "",
             rideMessage: "",
-            rideForm: { title: "", date: "", meetingPoint: "", difficulty: "EASY" }
+            rideForm: { title: "", date: "", meetingPoint: "", difficulty: "EASY" },
+            joinMessage: "",
         };
     },
     methods: {
@@ -92,8 +93,42 @@ createApp({
                     this.rideMessage = "Server error (status " + response.status + ")";
                 }
             }
+        },
+
+        // Hier meld ik de gekozen rijder aan of af voor een rit
+        async changeParticipation(rideId, action) {
+            this.joinMessage = "";
+            if (this.selectedRiderId === null) {
+                this.joinMessage = "Choose or add a rider first.";
+                return;
+            }
+
+            let response;
+            if (action === "join") {
+                response = await fetch("/api/rides/" + rideId + "/participants", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ riderId: this.selectedRiderId })
+                });
+            } else {
+                response = await fetch("/api/rides/" + rideId + "/participants/" + this.selectedRiderId, {
+                    method: "DELETE"
+                });
+            }
+
+            // 201 = aangemeld, 204 = afgemeld, de rest is een fout
+            if (response.status !== 201 && response.status !== 204) {
+                try {
+                    const data = await response.json();
+                    this.joinMessage = data.error;
+                } catch (e) {
+                    this.joinMessage = "Server error (status " + response.status + ")";
+                }
+            }
+            this.loadRides();
         }
     },
+
     mounted() {
         this.loadRiders();
         this.loadRides();
